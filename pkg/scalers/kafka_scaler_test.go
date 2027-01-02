@@ -834,6 +834,16 @@ func TestKafkaParsePartitionLimitation(t *testing.T) {
 			expected: []int32{1, 2, 3, 4, 8, 10, 11, 12},
 		},
 		{
+			name:     "reversed range",
+			input:    "5-2",
+			isError:  true,
+		},
+		{
+			name:     "reversed range in list",
+			input:    "1,5-2",
+			isError:  true,
+		},
+		{
 			name:    "non-numeric value",
 			input:   "a,b,c",
 			isError: true,

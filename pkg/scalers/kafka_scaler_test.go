@@ -1459,4 +1459,3 @@ func TestKafkaGetMetricsAndActivityRetainedLag(t *testing.T) {
 		})
 	}
 }
-

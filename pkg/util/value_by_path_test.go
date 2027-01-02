@@ -2,6 +2,7 @@ package util
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -11,7 +12,8 @@ func TestGetValueByPath(t *testing.T) {
 		input    map[string]any
 		path     string
 		expected any
-		wantErr  bool
+		wantErr         bool
+		wantErrContains string
 	}{
 		{
 			name: "Valid path - String value",
@@ -63,13 +65,65 @@ func TestGetValueByPath(t *testing.T) {
 			expected: 1,
 			wantErr:  false,
 		},
+		{
+			name: "Trailing path segments after integer value",
+			input: map[string]any{
+				"data": map[string]any{
+					"count": 42,
+				},
+			},
+			path: "data.count.extra.deep",
+			expected: nil,
+			wantErr: true,
+			wantErrContains: "extra",
+		},
+		{
+			name: "Trailing path segments after string value",
+			input: map[string]any{
+				"data": map[string]any{
+					"name": "value",
+				},
+			},
+			path: "data.name.extra",
+			expected: nil,
+			wantErr: true,
+			wantErrContains: "extra",
+		},
+		{
+			name: "Trailing path segments after array element",
+			input: map[string]any{
+				"some": []any{
+					1, 2, 3,
+				},
+			},
+			path: "some.0.extra",
+			expected: nil,
+			wantErr: true,
+			wantErrContains: "extra",
+		},
+		{
+			name: "Nested map inside array element",
+			input: map[string]any{
+				"some": []any{
+					map[string]any{
+						"key": "value",
+					},
+				},
+			},
+			path:     "some.0.key",
+			expected: "value",
+			wantErr:  false,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			actual, err := GetValueByPath(tt.input, tt.path)
 
-			if (err != nil) != tt.wantErr {
+			if tt.wantErrContains != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErrContains)) {
+			t.Errorf("GetValueByPath() error = %v, want error containing %q", err, tt.wantErrContains)
+		}
+		if (err != nil) != tt.wantErr {
 				t.Errorf("Unexpected error status. got %v, wantErr %v", err, tt.wantErr)
 				return
 			}

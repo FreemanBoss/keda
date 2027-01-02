@@ -75,7 +75,7 @@ func TestGetValueByPath(t *testing.T) {
 			path: "data.count.extra.deep",
 			expected: nil,
 			wantErr: true,
-			wantErrContains: "extra",
+			wantErrContains: "key 'extra'",
 		},
 		{
 			name: "Trailing path segments after string value",
@@ -87,7 +87,7 @@ func TestGetValueByPath(t *testing.T) {
 			path: "data.name.extra",
 			expected: nil,
 			wantErr: true,
-			wantErrContains: "extra",
+			wantErrContains: "key 'extra'",
 		},
 		{
 			name: "Trailing path segments after array element",
@@ -99,7 +99,7 @@ func TestGetValueByPath(t *testing.T) {
 			path: "some.0.extra",
 			expected: nil,
 			wantErr: true,
-			wantErrContains: "extra",
+			wantErrContains: "key 'extra'",
 		},
 		{
 			name: "Nested map inside array element",

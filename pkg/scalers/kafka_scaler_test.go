@@ -834,6 +834,16 @@ func TestKafkaParsePartitionLimitation(t *testing.T) {
 			expected: []int32{1, 2, 3, 4, 8, 10, 11, 12},
 		},
 		{
+			name:     "reversed range",
+			input:    "5-2",
+			isError:  true,
+		},
+		{
+			name:     "reversed range in list",
+			input:    "1,5-2",
+			isError:  true,
+		},
+		{
 			name:    "non-numeric value",
 			input:   "a,b,c",
 			isError: true,
@@ -1450,36 +1460,3 @@ func TestKafkaGetMetricsAndActivityRetainedLag(t *testing.T) {
 	}
 }
 
-func TestParsePartitionLimitation(t *testing.T) {
-	testCases := []struct {
-		name    string
-		input   string
-		wantLen int
-		wantErr bool
-	}{
-		{name: "valid range", input: "0-5", wantLen: 6},
-		{name: "single partition range", input: "3-3", wantLen: 1},
-		{name: "single partition", input: "0", wantLen: 1},
-		{name: "valid subrange", input: "2-4", wantLen: 3},
-		{name: "reversed range", input: "5-2", wantErr: true},
-		{name: "negative partition", input: "-1", wantErr: true},
-		{name: "negative range", input: "-5--1", wantErr: true},
-	}
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := parsePartitionLimitation(tc.input)
-			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("expected an error for partitionLimitation %q", tc.input)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error for partitionLimitation %q: %v", tc.input, err)
-			}
-			if len(got) != tc.wantLen {
-				t.Errorf("expected %d partitions for partitionLimitation %q, got %d", tc.wantLen, tc.input, len(got))
-			}
-		})
-	}
-}

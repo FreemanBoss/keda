@@ -2,6 +2,7 @@ package util
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -11,7 +12,8 @@ func TestGetValueByPath(t *testing.T) {
 		input    map[string]any
 		path     string
 		expected any
-		wantErr  bool
+		wantErr         bool
+		wantErrContains string
 	}{
 		{
 			name: "Valid path - String value",
@@ -92,9 +94,10 @@ func TestGetValueByPath(t *testing.T) {
 					1, 2, 3,
 				},
 			},
-			path:     "some.0.extra",
+			path: "some.0.extra",
 			expected: nil,
-			wantErr:  true,
+			wantErr: true,
+			wantErrContains: "extra",
 		},
 		{
 			name: "Nested map inside array element",
@@ -115,7 +118,10 @@ func TestGetValueByPath(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			actual, err := GetValueByPath(tt.input, tt.path)
 
-			if (err != nil) != tt.wantErr {
+			if tt.wantErrContains != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErrContains)) {
+			t.Errorf("GetValueByPath() error = %v, want error containing %q", err, tt.wantErrContains)
+		}
+		if (err != nil) != tt.wantErr {
 				t.Errorf("Unexpected error status. got %v, wantErr %v", err, tt.wantErr)
 				return
 			}

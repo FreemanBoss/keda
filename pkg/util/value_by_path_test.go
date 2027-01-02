@@ -8,10 +8,10 @@ import (
 
 func TestGetValueByPath(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    map[string]any
-		path     string
-		expected any
+		name            string
+		input           map[string]any
+		path            string
+		expected        any
 		wantErr         bool
 		wantErrContains string
 	}{
@@ -72,9 +72,9 @@ func TestGetValueByPath(t *testing.T) {
 					"count": 42,
 				},
 			},
-			path: "data.count.extra.deep",
-			expected: nil,
-			wantErr: true,
+			path:            "data.count.extra.deep",
+			expected:        nil,
+			wantErr:         true,
 			wantErrContains: "key 'extra'",
 		},
 		{
@@ -84,9 +84,9 @@ func TestGetValueByPath(t *testing.T) {
 					"name": "value",
 				},
 			},
-			path: "data.name.extra",
-			expected: nil,
-			wantErr: true,
+			path:            "data.name.extra",
+			expected:        nil,
+			wantErr:         true,
 			wantErrContains: "key 'extra'",
 		},
 		{
@@ -96,9 +96,9 @@ func TestGetValueByPath(t *testing.T) {
 					1, 2, 3,
 				},
 			},
-			path: "some.0.extra",
-			expected: nil,
-			wantErr: true,
+			path:            "some.0.extra",
+			expected:        nil,
+			wantErr:         true,
 			wantErrContains: "key 'extra'",
 		},
 		{
